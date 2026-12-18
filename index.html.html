@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HealQA Triage · Reparación asistida de localizadores</title>
+<!-- 1) Estilos del chat de n8n -->
+<link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b1b4a; --accent:#c2410c; --warm:#fbbf24; --muted:#5f5873; --bg:#f7f3fb;
+    --chat--color--primary: var(--accent);
+    --chat--color--primary-shade-50:#9a3412;
+    --chat--color--primary--shade-100:#7c2d12;
+    --chat--color--secondary: var(--ink);
+    --chat--header--background: var(--ink);
+    --chat--toggle--background: var(--accent);
+    --chat--toggle--hover--background:#9a3412;
+    --chat--toggle--active--background:#7c2d12;
+    --chat--message--user--background: var(--accent);
+    --chat--window--width: 400px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);line-height:1.55;background:#fff}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid #e6dff0}
+  nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:.2px}
+  .logo b{color:var(--accent)}
+  .hero{background:var(--ink);color:#fff}
+  .hero .wrap{padding:76px 24px 84px}
+  .tag{display:inline-block;background:rgba(255,255,255,.12);padding:6px 14px;border-radius:999px;font-size:13px}
+  h1{font-size:42px;line-height:1.12;margin:18px 0 14px;max-width:660px}
+  .hero p{font-size:18px;color:#e3d9f2;max-width:600px;margin:0}
+  section{padding:60px 0}
+  h2{font-size:28px;margin:0 0 8px}
+  .lead{color:var(--muted);margin:0 0 28px;max-width:640px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+  .step{background:var(--bg);border-radius:14px;padding:20px}
+  .step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px;margin-bottom:10px}
+  .step b{display:block;margin-bottom:4px}
+  .step span{color:var(--muted);font-size:14px}
+  .band{background:var(--bg)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .card{background:#fff;border:1px solid #e6dff0;border-radius:16px;padding:24px}
+  .card h3{margin:0 0 8px;font-size:18px}
+  .card ul{margin:0;padding-left:18px;color:var(--muted)}
+  code{background:#f0e9f7;padding:2px 6px;border-radius:6px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e6dff0}
+  th{color:var(--muted);font-weight:600}
+  .note{margin-top:18px;background:#fff6e8;border-radius:12px;padding:14px 18px;color:#7a4b06;font-size:14px}
+  footer{background:var(--ink);color:#cdbfe3;font-size:14px;padding:24px 0}
+  @media (max-width:860px){.steps,.two{grid-template-columns:1fr} h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav><div class="logo">Heal<b>QA</b> Triage</div><div style="color:var(--muted);font-size:14px">Proyecto U3 · T3.4</div></nav></div></header>
+
+<section class="hero"><div class="wrap">
+  <span class="tag">Agentes sin código · n8n + Gemini · Datos sintéticos</span>
+  <h1>Repara localizadores rotos de tus pruebas E2E con una persona al mando</h1>
+  <p>Reporta una prueba fallida en el chat. HealQA lee la página real, propone un localizador nuevo con su confianza y riesgo, y solo lo registra si alguien lo aprueba.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Cómo funciona</h2>
+  <p class="lead">Un orquestador coordina a un subagente analizador; la aprobación humana va antes de cualquier acción que no se pueda deshacer.</p>
+  <div class="steps">
+    <div class="step"><b>Reporta</b><span>Escribe el código de la prueba (HQ-###) y qué falla.</span></div>
+    <div class="step"><b>Analiza</b><span>Valida la prueba, consulta el DOM por HTTP y propone un localizador.</span></div>
+    <div class="step"><b>Aprueba</b><span>Una persona confirma o rechaza en Slack.</span></div>
+    <div class="step"><b>Registra</b><span>Se guarda la propuesta y llega un correo de confirmación.</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="card">
+    <h3>Pruébalo con estos mensajes</h3>
+    <ul>
+      <li><code>La prueba HQ-001 falla: no encuentra #user-name-old. Propón un localizador nuevo.</code></li>
+      <li><code>Se rompió la prueba del checkout, arréglala.</code> (ambigua)</li>
+      <li><code>HQ-006 falla en Borrar cuenta.</code> (riesgo alto: se escala a una persona)</li>
+    </ul>
+    <p style="color:var(--muted);font-size:14px;margin:14px 0 0">Pruebas registradas: HQ-001 a HQ-006.</p>
+  </div>
+  <div class="card">
+    <h3>Qué NO hace</h3>
+    <ul>
+      <li>No modifica ni elimina aserciones, ni hace merge.</li>
+      <li>No escribe pruebas nuevas ni responde temas ajenos a QA.</li>
+      <li>No propone cambios con confianza menor a 85 %.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Pruebas del catálogo</h2>
+  <p class="lead">Datos sintéticos sobre páginas públicas de demostración.</p>
+  <table>
+    <tr><th>Código</th><th>Prueba</th><th>Acción</th></tr>
+    <tr><td>HQ-001</td><td>Login exitoso</td><td>escribir usuario</td></tr>
+    <tr><td>HQ-002</td><td>Botón de login</td><td>clic en Login</td></tr>
+    <tr><td>HQ-003</td><td>Agregar elemento</td><td>clic en Add Element</td></tr>
+    <tr><td>HQ-004</td><td>Casilla de verificación</td><td>marcar casilla 1</td></tr>
+    <tr><td>HQ-005</td><td>Menú desplegable</td><td>seleccionar opción 1</td></tr>
+    <tr><td>HQ-006</td><td>Borrar cuenta (riesgo alto)</td><td>clic en Borrar cuenta</td></tr>
+  </table>
+  <div class="note">El asistente está en la esquina inferior derecha. Nunca escribas llaves, contraseñas ni datos reales en el chat.</div>
+</div></section>
+
+<footer><div class="wrap">© HealQA Triage · Sitio de práctica (datos ficticios) · AI for Future Workforce – GenIA</div></footer>
+
+<!-- 2) Chat de n8n. Pega en webhookUrl la «Chat URL» de tu nodo When chat message received -->
+<script type="module">
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+  createChat({
+    webhookUrl: 'https://escuela-horizonte.tailf11962.ts.net/webhook/cd3e354d-6dea-443f-882b-ceb08637830b/chat',
+    initialMessages: [
+      '¡Hola! Soy HealQA Triage.',
+      'Dime el código de tu prueba (HQ-###) y qué localizador falla; propondré uno nuevo y lo someteré a aprobación.'
+    ],
+    i18n: { en: {
+      title: 'HealQA Triage',
+      subtitle: 'Propuestas de localizadores con aprobación humana',
+      footer: '',
+      getStarted: 'Nueva conversación',
+      inputPlaceholder: 'Ej.: La prueba HQ-001 falla...'
+    } }
+  });
+</script>
+</body>
+</html>
